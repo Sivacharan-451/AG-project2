@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bharat / India — Interactive Geospatial Map Explorer</title>
+  
+  <!-- Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    
+    <!-- Top Floating Header Bar -->
+    <header class="glass-panel top-header">
+      <div class="header-left">
+        <div class="brand-badge">
+          <div class="chakra-ring">
+            <svg class="chakra-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="3" stroke-dasharray="4 2"/>
+              <circle cx="50" cy="50" r="14" stroke="currentColor" stroke-width="3"/>
+              <circle cx="50" cy="50" r="5" fill="currentColor"/>
+              <!-- 24 Spokes -->
+              <g stroke="currentColor" stroke-width="1.8">
+                <line x1="50" y1="36" x2="50" y2="4"/>
+                <line x1="50" y1="64" x2="50" y2="96"/>
+                <line x1="36" y1="50" x2="4" y2="50"/>
+                <line x1="64" y1="50" x2="96" y2="50"/>
+                <line x1="39.5" y1="39.5" x2="16.5" y2="16.5"/>
+                <line x1="60.5" y1="60.5" x2="83.5" y2="83.5"/>
+                <line x1="39.5" y1="60.5" x2="16.5" y2="83.5"/>
+                <line x1="60.5" y1="39.5" x2="83.5" y2="16.5"/>
+                <line x1="44.8" y1="36.9" x2="33.8" y2="7.4"/>
+                <line x1="55.2" y1="63.1" x2="66.2" y2="92.6"/>
+                <line x1="36.9" y1="55.2" x2="7.4" y2="66.2"/>
+                <line x1="63.1" y1="44.8" x2="92.6" y2="33.8"/>
+                <line x1="36.9" y1="44.8" x2="7.4" y2="33.8"/>
+                <line x1="63.1" y1="55.2" x2="92.6" y2="66.2"/>
+                <line x1="55.2" y1="36.9" x2="66.2" y2="7.4"/>
+                <line x1="44.8" y1="63.1" x2="33.8" y2="92.6"/>
+              </g>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-wrap">
+              <h1 class="brand-title">BHARAT</h1>
+              <span class="brand-tag">INDIA</span>
+            </div>
+            <p class="brand-subtitle">Interactive Geospatial Explorer</p>
+          </div>
+        </div>
+
+        <!-- Quick Metrics Ticker -->
+        <div class="header-metrics">
+          <div class="metric-pill">
+            <span class="metric-val">28</span>
+            <span class="metric-lbl">States</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-pill">
+            <span class="metric-val">8</span>
+            <span class="metric-lbl">UTs</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-pill hide-sm">
+            <span class="metric-val">3.28M</span>
+            <span class="metric-lbl">km²</span>
+          </div>
+          <div class="metric-divider hide-sm"></div>
+          <div class="metric-pill hide-md">
+            <span class="metric-val">1.43B+</span>
+            <span class="metric-lbl">People</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="header-right">
+        <!-- Quick Reset View -->
+        <button id="btn-reset-view" class="action-btn" title="Reset View to Full India" aria-label="Reset View">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span class="btn-text">Reset</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btn-theme-toggle" class="action-btn" title="Switch Theme (Dark / Light)" aria-label="Toggle Theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button id="btn-fullscreen" class="action-btn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+          <svg class="expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+          <svg class="compress-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Map Canvas Container -->
+    <main id="map" class="map-viewport"></main>
+
+    <!-- Floating Left Tool Island (Search, Filter, Layers) -->
+    <aside class="glass-panel tool-island" id="tool-island">
+      <!-- Search Box with Autocomplete -->
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input 
+            type="text" 
+            id="state-search-input" 
+            placeholder="Search state, UT, capital..." 
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="search-clear-btn" class="search-clear-btn" title="Clear search" aria-label="Clear">×</button>
+        </div>
+        <!-- Autocomplete Dropdown -->
+        <div id="search-results-dropdown" class="search-dropdown hidden"></div>
+      </div>
+
+      <!-- Regional Zone Filters -->
+      <div class="tool-section">
+        <div class="tool-section-header">
+          <span class="tool-label">REGIONAL ZONES</span>
+          <span id="active-filter-label" class="filter-count">All (36)</span>
+        </div>
+        <div class="zone-pills" id="zone-pills-container">
+          <button class="zone-pill active" data-zone="all">
+            <span class="pill-dot all-dot"></span> All
+          </button>
+          <button class="zone-pill" data-zone="Northern">
+            <span class="pill-dot north-dot"></span> North (7)
+          </button>
+          <button class="zone-pill" data-zone="Southern">
+            <span class="pill-dot south-dot"></span> South (5)
+          </button>
+          <button class="zone-pill" data-zone="Western">
+            <span class="pill-dot west-dot"></span> West (4)
+          </button>
+          <button class="zone-pill" data-zone="Eastern">
+            <span class="pill-dot east-dot"></span> East (4)
+          </button>
+          <button class="zone-pill" data-zone="Central">
+            <span class="pill-dot central-dot"></span> Central (2)
+          </button>
+          <button class="zone-pill" data-zone="North-Eastern">
+            <span class="pill-dot ne-dot"></span> North-East (8)
+          </button>
+          <button class="zone-pill" data-zone="UT">
+            <span class="pill-dot ut-dot"></span> UTs (8)
+          </button>
+        </div>
+      </div>
+
+      <!-- Basemap Style Selector -->
+      <div class="tool-section">
+        <div class="tool-section-header">
+          <span class="tool-label">MAP STYLES</span>
+        </div>
+        <div class="basemap-grid" id="basemap-selector">
+          <button class="basemap-card active" data-style="dark">
+            <div class="basemap-preview preview-dark"></div>
+            <span>Dark Luxe</span>
+          </button>
+          <button class="basemap-card" data-style="voyager">
+            <div class="basemap-preview preview-voyager"></div>
+            <span>Explorer</span>
+          </button>
+          <button class="basemap-card" data-style="light">
+            <div class="basemap-preview preview-light"></div>
+            <span>Light</span>
+          </button>
+          <button class="basemap-card" data-style="satellite">
+            <div class="basemap-preview preview-satellite"></div>
+            <span>Satellite</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive POI Toggles -->
+      <div class="tool-section">
+        <div class="tool-section-header">
+          <span class="tool-label">INTERACTIVE LAYERS</span>
+        </div>
+        <div class="layer-toggles">
+          <label class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-dot dot-city"></span>
+              <span class="toggle-text">Major Metros & Cities</span>
+            </div>
+            <input type="checkbox" id="toggle-cities" checked class="modern-toggle">
+            <span class="toggle-switch"></span>
+          </label>
+          <label class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-dot dot-monument"></span>
+              <span class="toggle-text">Iconic Heritage Monuments</span>
+            </div>
+            <input type="checkbox" id="toggle-monuments" checked class="modern-toggle">
+            <span class="toggle-switch"></span>
+          </label>
+          <label class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-dot dot-fill"></span>
+              <span class="toggle-text">State Boundary Colors</span>
+            </div>
+            <input type="checkbox" id="toggle-fill" checked class="modern-toggle">
+            <span class="toggle-switch"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Quick Island Collapse / Toggle Button -->
+      <button id="btn-collapse-island" class="island-collapse-btn" title="Toggle Panel" aria-label="Collapse panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </button>
+    </aside>
+
+    <!-- Custom Floating Zoom & Navigation Controls -->
+    <div class="glass-panel nav-controls">
+      <button id="btn-zoom-in" class="nav-btn" title="Zoom In" aria-label="Zoom In">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+      <div class="nav-divider"></div>
+      <button id="btn-zoom-out" class="nav-btn" title="Zoom Out" aria-label="Zoom Out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/>
+        </svg>
+      </button>
+      <div class="nav-divider"></div>
+      <button id="btn-recenter" class="nav-btn" title="Center on Capital (New Delhi)" aria-label="Center on Delhi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Sliding State Profile Drawer (Right Side) -->
+    <div id="state-drawer" class="state-drawer glass-panel">
+      <!-- Drawer Close Button -->
+      <button id="drawer-close-btn" class="drawer-close-btn" title="Close Details" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Drawer Content Wrapper -->
+      <div class="drawer-body">
+        <!-- State Identity Banner -->
+        <div class="state-banner">
+          <div class="state-badge-row">
+            <span id="drawer-zone-badge" class="zone-badge">Southern Zone</span>
+            <span id="drawer-type-badge" class="type-badge">State</span>
+          </div>
+          <h2 id="drawer-state-name" class="state-title">Karnataka</h2>
+          <p id="drawer-state-tagline" class="state-tagline">"One State, Many Worlds"</p>
+        </div>
+
+        <!-- Key Metrics Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="card-icon">🏛️</div>
+            <div class="card-text">
+              <span class="card-label">CAPITAL</span>
+              <span id="drawer-capital" class="card-value">Bengaluru</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="card-icon">👥</div>
+            <div class="card-text">
+              <span class="card-label">POPULATION</span>
+              <span id="drawer-population" class="card-value">67.8M</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="card-icon">📐</div>
+            <div class="card-text">
+              <span class="card-label">LAND AREA</span>
+              <span id="drawer-area" class="card-value">191,791 km²</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="card-icon">🗣️</div>
+            <div class="card-text">
+              <span class="card-label">LANGUAGE</span>
+              <span id="drawer-language" class="card-value">Kannada</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Literacy Gauge Progress Bar -->
+        <div class="literacy-section">
+          <div class="literacy-header">
+            <span class="section-subtitle">LITERACY RATE</span>
+            <span id="drawer-literacy-value" class="literacy-percent">75.4%</span>
+          </div>
+          <div class="literacy-track">
+            <div id="drawer-literacy-fill" class="literacy-fill" style="width: 75.4%;"></div>
+          </div>
+        </div>
+
+        <!-- Geography & Landscape -->
+        <div class="drawer-section">
+          <h3 class="section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+            </svg>
+            Geography & Landscape
+          </h3>
+          <p id="drawer-geography" class="section-body">
+            Deccan Plateau, Malenadu Western Ghats, and the tranquil Karavali Arabian coastline.
+          </p>
+        </div>
+
+        <!-- Famous Landmarks / Top Attractions -->
+        <div class="drawer-section">
+          <h3 class="section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            Top Landmarks & Heritage
+          </h3>
+          <div id="drawer-landmarks" class="tags-cloud"></div>
+        </div>
+
+        <!-- Iconic Cuisine -->
+        <div class="drawer-section">
+          <h3 class="section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/>
+            </svg>
+            Iconic Cuisine & Delicacies
+          </h3>
+          <p id="drawer-cuisine" class="section-body"></p>
+        </div>
+
+        <!-- Drawer Action Buttons -->
+        <div class="drawer-actions">
+          <button id="btn-focus-state" class="btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="m10 15 5-3-5-3v6z"/>
+            </svg>
+            Focus & Zoom Bounds
+          </button>
+          <button id="btn-copy-info" class="btn-secondary" title="Copy state summary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+            <span id="copy-btn-text">Copy Summary</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom HUD & Quick Carousel Bar -->
+    <footer class="glass-panel bottom-hud">
+      <div class="hud-left">
+        <div class="live-coord-box">
+          <span class="coord-pulse"></span>
+          <span id="hud-coordinates">22.9734° N, 78.6569° E</span>
+        </div>
+        <span class="hud-divider"></span>
+        <div id="hover-state-indicator" class="hover-indicator">
+          <span class="indicator-hint">Hover or tap on any state to inspect</span>
+        </div>
+      </div>
+
+      <!-- Quick Jump State Carousel -->
+      <div class="hud-right">
+        <span class="quick-jump-label">QUICK JUMP:</span>
+        <div class="quick-pills" id="quick-jump-pills">
+          <button class="quick-pill" data-name="Delhi">Delhi</button>
+          <button class="quick-pill" data-name="Maharashtra">Maharashtra</button>
+          <button class="quick-pill" data-name="Karnataka">Karnataka</button>
+          <button class="quick-pill" data-name="Tamil Nadu">Tamil Nadu</button>
+          <button class="quick-pill" data-name="Uttar Pradesh">Uttar Pradesh</button>
+          <button class="quick-pill" data-name="Rajasthan">Rajasthan</button>
+          <button class="quick-pill" data-name="Kerala">Kerala</button>
+          <button class="quick-pill" data-name="West Bengal">West Bengal</button>
+          <button class="quick-pill" data-name="Gujarat">Gujarat</button>
+          <button class="quick-pill" data-name="Assam">Assam</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Interactive Custom Tooltip (Follows Cursor or Polygon) -->
+    <div id="custom-tooltip" class="custom-tooltip hidden">
+      <div class="tooltip-header">
+        <span id="tooltip-zone" class="tooltip-zone">Northern</span>
+        <span id="tooltip-type" class="tooltip-type">State</span>
+      </div>
+      <div id="tooltip-title" class="tooltip-title">Rajasthan</div>
+      <div class="tooltip-details">
+        <div class="tooltip-row">
+          <span>Capital:</span>
+          <strong id="tooltip-capital">Jaipur</strong>
+        </div>
+        <div class="tooltip-row">
+          <span>Population:</span>
+          <strong id="tooltip-population">81.0M</strong>
+        </div>
+      </div>
+      <div class="tooltip-hint">Click for full state profile →</div>
+    </div>
+
+  </div>
+
+  <!-- Scripts: Leaflet JS, Data, App Logic -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Local Data Files (100% resilient on file:// and http://) -->
+  <script src="data/india_states.js"></script>
+  <script src="data/states_data.js"></script>
+  
+  <!-- Main Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
